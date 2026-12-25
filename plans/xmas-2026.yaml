@@ -1,0 +1,114 @@
+title: Christmas dinner 2026
+
+anchor:
+  id: serve
+  description: Serve dinner
+  time: 2026-12-25T17:30
+
+events:
+  - id: turkey-rest
+    description: Turkey out, cover in foil & rest
+    before: serve
+    offset: 1h
+    color: brown
+
+  - id: turkey-in
+    description: Turkey into oven (180°C)
+    before: turkey-rest
+    offset: 3h
+    color: brown
+
+  - id: turkey-fridge
+    description: Take turkey out of fridge
+    before: turkey-in
+    offset: 1h
+    color: brown
+
+  - id: preheat
+    description: Preheat oven to 180°C
+    before: turkey-in
+    offset: 20m
+    color: grey
+
+  - id: baste-1
+    description: Baste turkey
+    after: turkey-in
+    offset: 1h
+    color: brown
+
+  - id: baste-2
+    description: Baste turkey again
+    after: baste-1
+    offset: 1h
+    color: brown
+
+  - id: oven-up
+    description: Turn oven up to 220°C
+    after: turkey-rest
+    offset: 5m
+    color: grey
+
+  - id: potatoes-in
+    description: Roast potatoes into oven
+    after: oven-up
+    offset: 10m
+    color: yellow
+
+  - id: fat-heat
+    description: Heat goose fat in roasting tin
+    before: potatoes-in
+    offset: 10m
+    color: yellow
+
+  - id: parboil
+    description: Parboil potatoes
+    before: potatoes-in
+    offset: 15m
+    color: yellow
+
+  - id: peel
+    description: Peel potatoes
+    before: parboil
+    offset: 30m
+    color: yellow
+
+  - id: pigs
+    description: Pigs in blankets into oven
+    before: serve
+    offset: 30m
+    color: red
+
+  - id: sprouts-prep
+    description: Trim sprouts
+    before: sprouts-cook
+    offset: 30m
+    color: green
+
+  - id: sprouts-cook
+    description: Cook sprouts
+    before: serve
+    offset: 10m
+    color: green
+
+  - id: gravy
+    description: Make gravy from turkey juices
+    before: serve
+    offset: 20m
+    color: orange
+
+  - id: plates
+    description: Warm plates
+    before: serve
+    offset: 15m
+
+  - id: pudding-steam
+    description: Put pudding on to steam
+    before: pudding-serve
+    offset: 1h15m
+    color: purple
+
+  - id: pudding-serve
+    description: Serve Christmas pudding
+    after: serve
+    offset: 1h30m
+    color: purple
