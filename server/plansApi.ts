@@ -1,16 +1,20 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Connect, Plugin } from 'vite';
+import type { Plugin } from 'vite';
 import { parse } from 'yaml';
 
+export type Handler = (req: IncomingMessage, res: ServerResponse, next: () => void) => void;
+
 /**
- * Vite plugin exposing a tiny REST API over YAML plan files in ./plans:
+ * A tiny REST API over YAML plan files in ./plans:
  *   GET  /api/plans          -> ["xmas-2026", ...]
  *   GET  /api/plans/:name    -> YAML text
  *   PUT  /api/plans/:name    -> write YAML text (must be valid YAML)
+ * Requests outside /api/plans are passed to next().
+ * Uses only Node built-ins and `yaml`, so it also runs in the production server.
  */
-export function plansApi(dir = path.resolve(process.cwd(), 'plans')): Plugin {
+export function createPlansHandler(dir = path.resolve(process.cwd(), 'plans')): Handler {
   const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$/;
 
   const send = (res: ServerResponse, status: number, body: string, type = 'text/plain; charset=utf-8') => {
@@ -32,7 +36,7 @@ export function plansApi(dir = path.resolve(process.cwd(), 'plans')): Plugin {
       req.on('error', reject);
     });
 
-  const middleware: Connect.NextHandleFunction = async (req, res, next) => {
+  return async (req, res, next) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (!url.pathname.startsWith('/api/plans')) return next();
     try {
@@ -75,14 +79,18 @@ export function plansApi(dir = path.resolve(process.cwd(), 'plans')): Plugin {
       return send(res, 500, (e as Error).message);
     }
   };
+}
 
+/** Vite plugin mounting the plans API in the dev and preview servers. */
+export function plansApi(dir?: string): Plugin {
+  const handler = createPlansHandler(dir);
   return {
     name: 'cook-timer-plans-api',
     configureServer(server) {
-      server.middlewares.use(middleware);
+      server.middlewares.use(handler);
     },
     configurePreviewServer(server) {
-      server.middlewares.use(middleware);
+      server.middlewares.use(handler);
     },
   };
 }

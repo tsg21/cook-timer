@@ -27,4 +27,16 @@ events:
     color: brown            # optional: palette name or CSS colour
 ```
 
+## Production / Cloud Run
+
+`npm run build && npm start` serves `dist/` plus the plans API with a small
+Node server ([server/prod.ts](server/prod.ts)) on `$PORT` (default 8080).
+The [Dockerfile](Dockerfile) does the same in a slim image, e.g.:
+
+```sh
+gcloud run deploy cook-timer --source . --region <region>
+```
+
+Plans saved on Cloud Run live on the instance's ephemeral disk and are lost on restart.
+
 Note: saving from the app rewrites the file, so YAML comments are not preserved.
